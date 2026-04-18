@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: team-constructor-backend
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/teamconstructor}
+    username: ${DATABASE_USERNAME:doroshkom}
+    password: ${DATABASE_PASSWORD:pass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect  # ✅ было "Dialectыt" — исправлено
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+jwt:
+  secret: ${JWT_SECRET:VerySecretKeyForTeamConstructorApplicationThatShouldBeChangedInProduction}
+  expiration: 86400000
+
+ai:
+  provider: openai
+  fallback-providers:
+    - claude
+
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    base-url: https://api.openai.com/v1
+    model: gpt-4-turbo
+    temperature: 0.7
+    max-tokens: 2000
+    timeout: 30000
+
+  claude:
+    api-key: ${CLAUDE_API_KEY:}
+    base-url: https://api.anthropic.com/v1
+    model: claude-3-5-sonnet-20241022
+    temperature: 0.7
+    max-tokens: 4096
+    timeout: 30000
+
+  rate-limit:
+    enabled: true
+    max-requests-per-minute: 20
+    max-requests-per-hour: 100
+
+  cache:
+    enabled: true
+    ttl: 3600
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    com.teamconstructor: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
